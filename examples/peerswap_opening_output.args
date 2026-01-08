@@ -1,0 +1,18 @@
+{
+    "TAKER_PUBKEY": {
+        "value": "0xf9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+        "type": "Pubkey"
+    },
+    "MAKER_PUBKEY": {
+        "value": "0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+        "type": "Pubkey"
+    },
+    "PAYMENT_HASH": {
+        "value": "0x66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "type": "u256"
+    },
+    "CSV_BLOCKS": {
+        "value": "1000",
+        "type": "Distance"
+    }
+}

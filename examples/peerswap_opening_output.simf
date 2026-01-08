@@ -1,0 +1,67 @@
+/*
+ * PEERSWAP OPENING OUTPUT (SimplicityHL)
+ *
+ * Simplicity implementation of the PeerSwap "opening transaction" output
+ * policy (Bitcoin Script / P2WSH):
+ *
+ *   or(and(pk(A),or(pk(B),sha256(H))),and(pk(B),older(N)))
+ *
+ * With:
+ * - A: taker pubkey
+ * - B: maker pubkey
+ * - H: payment_hash (sha256(preimage))
+ * - N: CSV blocks (relative timelock)
+ *
+ * Spending paths:
+ * - Cooperative: A sig + B sig
+ * - Claim-by-invoice: preimage + A sig
+ * - Refund-by-CSV: B sig + check_lock_distance(N)
+ */
+
+fn sha2(x: u256) -> u256 {
+    let hasher: Ctx8 = jet::sha_256_ctx_8_init();
+    let hasher: Ctx8 = jet::sha_256_ctx_8_add_32(hasher, x);
+    jet::sha_256_ctx_8_finalize(hasher)
+}
+
+fn checksig(pk: Pubkey, sig: Signature) {
+    let msg: u256 = jet::sig_all_hash();
+    jet::bip_0340_verify((pk, msg), sig);
+}
+
+fn claim_by_invoice(preimage: u256, taker_sig: Signature) {
+    let hash: u256 = sha2(preimage);
+    assert!(jet::eq_256(hash, param::PAYMENT_HASH));
+    checksig(param::TAKER_PUBKEY, taker_sig);
+}
+
+fn claim_by_coop(taker_sig: Signature, maker_sig: Signature) {
+    checksig(param::TAKER_PUBKEY, taker_sig);
+    checksig(param::MAKER_PUBKEY, maker_sig);
+}
+
+fn claim_by_csv(maker_sig: Signature) {
+    jet::check_lock_distance(param::CSV_BLOCKS);
+    checksig(param::MAKER_PUBKEY, maker_sig);
+}
+
+type Coop = (Signature, Signature);
+type Invoice = (u256, Signature);
+type Claim = Either<Invoice, Coop>;
+type Spend = Either<Signature, Claim>;
+
+fn main() {
+    match witness::SPEND {
+        Left(maker_sig: Signature) => claim_by_csv(maker_sig),
+        Right(claim: Claim) => match claim {
+            Left(invoice: Invoice) => {
+                let (preimage, taker_sig): Invoice = invoice;
+                claim_by_invoice(preimage, taker_sig);
+            },
+            Right(coop: Coop) => {
+                let (taker_sig, maker_sig): Coop = coop;
+                claim_by_coop(taker_sig, maker_sig);
+            },
+        },
+    }
+}

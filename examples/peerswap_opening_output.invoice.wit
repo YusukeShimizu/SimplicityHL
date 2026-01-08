@@ -1,0 +1,6 @@
+{
+    "SPEND": {
+        "value": "Right(Left((0x0000000000000000000000000000000000000000000000000000000000000000, 0x29dbeab5628ae472bce3e08728ead1997ef789d4f04b5be39cc08b362dc229f553fd353f8a0acffdfbddd471d15a0dda3b306842416ff246bc07462e5667eb89)))",
+        "type": "Either<Signature, Either<(u256, Signature), (Signature, Signature)>>"
+    }
+}

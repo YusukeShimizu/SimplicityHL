@@ -589,6 +589,34 @@ pub(crate) mod tests {
     }
 
     #[test]
+    #[cfg(feature = "serde")]
+    fn peerswap_opening_output_coop() {
+        TestCase::template_file("./examples/peerswap_opening_output.simf")
+            .with_argument_file("./examples/peerswap_opening_output.args")
+            .with_witness_file("./examples/peerswap_opening_output.coop.wit")
+            .assert_run_success();
+    }
+
+    #[test]
+    #[cfg(feature = "serde")]
+    fn peerswap_opening_output_invoice() {
+        TestCase::template_file("./examples/peerswap_opening_output.simf")
+            .with_argument_file("./examples/peerswap_opening_output.args")
+            .with_witness_file("./examples/peerswap_opening_output.invoice.wit")
+            .assert_run_success();
+    }
+
+    #[test]
+    #[cfg(feature = "serde")]
+    fn peerswap_opening_output_csv() {
+        TestCase::template_file("./examples/peerswap_opening_output.simf")
+            .with_argument_file("./examples/peerswap_opening_output.args")
+            .with_sequence(1000)
+            .with_witness_file("./examples/peerswap_opening_output.csv.wit")
+            .assert_run_success();
+    }
+
+    #[test]
     fn redefined_variable() {
         let prog_text = r#"fn main() {
     let beefbabe: (u16, u16) = (0xbeef, 0xbabe);
